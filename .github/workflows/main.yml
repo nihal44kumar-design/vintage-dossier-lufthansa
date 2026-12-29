@@ -9,11 +9,11 @@ permissions:
 jobs:
   render-chunks:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
-        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,7 +28,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install engine dependencies
         working-directory: VintageDossier-PRO-Pack/00-setup/engine
@@ -38,7 +38,7 @@ jobs:
         working-directory: VintageDossier-PRO-Pack/00-setup/engine
         run: |
           TOTAL_FRAMES=33180
-          CHUNKS=16
+          CHUNKS=20
           CHUNK=${{ matrix.chunk }}
           PER_CHUNK=$(( (TOTAL_FRAMES + CHUNKS - 1) / CHUNKS ))
           START=$(( CHUNK * PER_CHUNK ))
@@ -49,7 +49,7 @@ jobs:
           mkdir -p out/chunks
           npx remotion render src/index.ts LufthansaHeist1978 "out/chunks/chunk_$(printf '%02d' $CHUNK).mp4" \
             --frames="${START}-${END}" \
-            --concurrency=2 \
+            --concurrency=4 \
             --gl=swangle \
             --muted \
             --crf=18
@@ -64,7 +64,7 @@ jobs:
   stitch-and-mux:
     needs: render-chunks
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
